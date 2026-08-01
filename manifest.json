@@ -1,10 +1,10 @@
 {
-  "id": "/?source=pwa",
+  "id": "./?source=pwa",
   "name": "Cockpit Pre-Flight",
   "short_name": "Cockpit",
   "description": "Interactive cockpit pre-flight startup and flight game. Bring a dark cockpit to life one system at a time, then taxi, cruise through in-flight events, land, and shut down. Includes a free-play busy board for little ones.",
-  "start_url": "/index.html?source=pwa",
-  "scope": "/",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
   "display": "standalone",
   "display_override": [
     "standalone",
@@ -16,25 +16,25 @@
   "theme_color": "#1f2228",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-maskable-192.png",
+      "src": "icon-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/icon-maskable-512.png",
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

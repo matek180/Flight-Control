@@ -2,7 +2,7 @@
    Network-first for HTML/JS (so updates land immediately),
    cache-first for icons and fonts (which rarely change). */
 
-const CACHE_VERSION = 'cockpit-v97';
+const CACHE_VERSION = 'cockpit-v98';
 const CORE_ASSETS = [
   './',
   './index.html',
