@@ -57,15 +57,20 @@
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
+    touch-action: auto;
     -webkit-tap-highlight-color: transparent;
   }
-  /* Make sure no element traps vertical scrolling */
+  /* Make sure no element traps vertical scrolling.
+     touch-action: auto (not pan-y) — pan-y demands a near-perfectly-vertical
+     gesture before some WebViews will even start the scroll, and a real
+     thumb swipe is essentially never that pure. Pinch-zoom is already
+     disabled via the viewport meta tag, so there's nothing pan-y was
+     buying us here — auto is the safe, permissive choice. */
   .cockpit-panel,
   .panel-grid,
   .panel-col,
   .section {
-    touch-action: pan-y;
+    touch-action: auto;
   }
   /* Interactive controls only care about taps, not gestures */
   .pushbtn,
@@ -1536,7 +1541,7 @@
       z-index: 90;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
+      touch-action: auto;
       box-shadow: 0 -8px 30px rgba(0,0,0,0.8);
     }
     .hud.open {
@@ -5038,6 +5043,7 @@
     text-align: center;
     box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     margin-bottom: 6px;
+    pointer-events: auto; cursor: pointer;
   }
   .pilot-bubble-tail {
     position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%);
@@ -5056,6 +5062,7 @@
   .pilot-char {
     width: 150px; height: 165px;
     animation: pilotBob 1.6s ease-in-out infinite;
+    pointer-events: auto; cursor: pointer;
   }
   .pilot-char svg { width: 100%; height: 100%; display: block;
     filter: drop-shadow(0 8px 12px rgba(0,0,0,0.35)); }
@@ -10058,6 +10065,20 @@ function startFreePlay() {
    start, reads a welcome aloud, then auto-disappears.
    ============================================================ */
 let _pilotWelcomeShown = false;
+/* Tap the character or speech bubble to skip the rest of a welcome message
+   immediately, instead of waiting out the auto-hide timer. */
+function armWelcomeSkip(el, hideTimer) {
+  const dismiss = () => {
+    clearTimeout(hideTimer);
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    el.classList.remove('show');
+    el.setAttribute('aria-hidden', 'true');
+  };
+  el.querySelectorAll('.pilot-char, .pilot-bubble').forEach((part) => {
+    part.addEventListener('click', dismiss, { once: true });
+  });
+}
+
 function showPilotWelcome() {
   const el = document.getElementById('pilotWelcome');
   if (!el) return;
@@ -10081,10 +10102,11 @@ function showPilotWelcome() {
 
   // Auto-disappear after a few seconds (longer if the voice is still talking)
   const hideAfter = (!audioMuted && 'speechSynthesis' in window) ? 8500 : 6000;
-  setTimeout(() => {
+  const hideTimer = setTimeout(() => {
     el.classList.remove('show');
     el.setAttribute('aria-hidden', 'true');
   }, hideAfter);
+  armWelcomeSkip(el, hideTimer);
 }
 
 /* Builder welcome — greets the heavy machinery board */
@@ -10108,10 +10130,11 @@ function showBuilderWelcome() {
   }
 
   const hideAfter = (!audioMuted && 'speechSynthesis' in window) ? 7500 : 6000;
-  setTimeout(() => {
+  const hideTimer = setTimeout(() => {
     el.classList.remove('show');
     el.setAttribute('aria-hidden', 'true');
   }, hideAfter);
+  armWelcomeSkip(el, hideTimer);
 }
 
 /* Ground control welcome — greets the airport board */
@@ -10135,10 +10158,11 @@ function showAirportWelcome() {
   }
 
   const hideAfter = (!audioMuted && 'speechSynthesis' in window) ? 7500 : 6000;
-  setTimeout(() => {
+  const hideTimer = setTimeout(() => {
     el.classList.remove('show');
     el.setAttribute('aria-hidden', 'true');
   }, hideAfter);
+  armWelcomeSkip(el, hideTimer);
 }
 let levelFlightStart = Date.now();
 let _engineCount = 2;
